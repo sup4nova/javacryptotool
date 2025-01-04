@@ -25,20 +25,53 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Encrypt</h5>
-                        <form @submit.prevent="encryptText">
+                        <form @submit.prevent="encryptText" action="Servlet.java" method="POST">
+                            <!-- Plain text -->
                             <div class="mb-3">
-                                <label for="plainText" class="form-label">Plain Text</label>
-                                <input class="form-control" name="plainText" v-model="cipherText" rows="4"></input>
+                                <label for="plainText" class="form-label">Enter your plain text</label>
+                                <input class="form-control" name="plainText" v-model="plainText" rows="4"></input>
+                            <!-- Cipher Options -->
+                            <div class="mb-3">
+                                <label for="cipherOptions">Choose cipher Option</label>
+                                <select id="cipherOptions" name="cipherOptions" class="form-select">
+                                    <option value="ECB">ECB</option>
+                                    <option value="CBC">CBC</option>
+                                    <option value="CFB">CFB</option>
+                                    <option value="GCM">GCM</option>
+                                </select>
                             </div>
+                            <!-- Padding-->
                             <div class="mb-3">
-                                <label for="encryptionKey" class="form-label">Encryption Key</label>
+                                <label for="paddingScheme">Choose Padding Scheme</label>
+                                <select id="paddingScheme" name="paddingScheme" class="form-select">
+                                    <option value="PKCS5Padding">PKCS#5</option>
+                                    <option value="ZeroPadding">Zero Padding</option>
+                                    <option value="ISO10126Padding">ISO 10126</option>
+                                    <option value="ISO10126Padding">None</option>
+                                </select>
+                            </div>
+                            <!-- Keysize-->
+                            <div class="mb-3">
+                                <label for="keySize">Choose Key Size</label>
+                                <select id="keySize" name="keySize" class="form-select">
+                                    <option value="128">128 bits</option>
+                                    <option value="192">192 bits</option>
+                                    <option value="256">256 bits</option>
+                                </select>
+                            </div>                            
+                            <!-- Encryption key-->
+                            <div class="mb-3">
+                                <label for="encryptionKey" class="form-label"> Enter an encryption key</label>
                                 <input type="text" name="encryptionKey" class="form-control" v-model="decryptionKey">
                             </div>
                             <button type="submit" name="action" value="Encrypt" class="btn btn-primary">Encrypt</button>
                         </form>
                         <hr>
+                        <!-- Print encrypted text-->
                         <h5 class="card-title">Encrypted Text</h5>
-                        <textarea class="form-control" v-model="encryptedText" rows="4" readonly></textarea>
+                        <textarea class="form-control" v-model="encryptedText" rows="4" readonly>
+                            ${requestScope.resultText}
+                        </textarea>
                     </div>
                 </div>
             </div>
@@ -48,7 +81,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Decrypt</h5>
-                        <form @submit.prevent="decryptText">
+                        <form @submit.prevent="decryptText" action="Servlet.java" method="POST">
                             <div class="mb-3">
                                 <label for="cipherText" class="form-label">Cipher Text</label>
                                 <input class="form-control" name="plainText" v-model="cipherText" rows="4"></input>
