@@ -1,3 +1,4 @@
+<%@ taglib prefix="c" uri="http://jakarta.apache.org/taglibs/standard-1.1" %>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1" pageEncoding="ISO-8859-1"%>
 <html lang="en">
 <head>
@@ -72,8 +73,8 @@
                         <!-- Print encrypted text -->
                         <h5 class="card-title">Encrypted Text</h5>
                         <textarea id="encryptedText" class="form-control" rows="4" readonly>
-                            ${resultText}
-                        </textarea>
+   							 <c:out value="${resultText}" />
+						</textarea>
                     </div>
                 </div>
             </div>

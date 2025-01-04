@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Base64;
 
-@WebServlet("/Servlet")
+//@WebServlet("/Servlet")
 public class Servlet extends HttpServlet {
 
     // Handle POST request
