@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Encrypt/Decrypt</title>
+</head>
+<body>
+    <h1>AES Encryption & Decryption</h1>
+
+    <!-- Encryption Section -->
+    <div>
+        <h2>Encrypt</h2>
+        <form id="encryptForm" action="/Servlet" method="POST">
+            <textarea id="plainText" placeholder="Enter plain text"></textarea><br>
+            <input type="text" id="encryptionKey" placeholder="Enter 16-char key"><br>
+            <button type="button" onclick="encrypt()">Encrypt</button>
+        </form>
+        <p>Encrypted Text:</p>
+        <textarea id="encryptedText" readonly></textarea>
+    </div>
+
+    <!-- Decryption Section -->
+    <div>
+        <h2>Decrypt</h2>
+        <form id="decryptForm" action="/Servlet" method="POST">
+            <textarea id="cipherText" placeholder="Enter encrypted text"></textarea><br>
+            <input type="text" id="decryptionKey" placeholder="Enter 16-char key"><br>
+            <button type="button" onclick="decrypt()">Decrypt</button>
+        </form>
+        <p>Decrypted Text:</p>
+        <textarea id="decryptedText" readonly></textarea>
+    </div>
+
+    <script>
+        function encrypt() {
+            const plainText = document.getElementById("plainText").value;
+            const key = document.getElementById("encryptionKey").value;
+            fetch("/crypto-web-app/Servlet", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `action=Encrypt&plainText=${encodeURIComponent(plainText)}&key=${encodeURIComponent(key)}`
+            })
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("encryptedText").value = data;
+            })
+            .catch(error => console.error("Encryption Error:", error));
+        }
+
+        function decrypt() {
+            const cipherText = document.getElementById("cipherText").value;
+            const key = document.getElementById("decryptionKey").value;
+
+            fetch("/crypto-web-app/Servlet", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `action=Decrypt&cipherText=${encodeURIComponent(cipherText)}&key=${encodeURIComponent(key)}`
+            })
+          
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("decryptedText").value = data;
+            })
+            .catch(error => console.error("Decryption Error:", error));
+        }
+    </script>
+</body>
+</html>
