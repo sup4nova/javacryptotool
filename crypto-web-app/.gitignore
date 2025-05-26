@@ -1,1 +1,11 @@
 /target/
+
+.vscode/
+
+*.class
+
+*.war
+
+target/
+
+docPerso/
