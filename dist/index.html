@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Java Crypto Tool — Static Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+<style>
+ :root {
+    --bg:        oklch(0.985 0.003 240);
+    --surface:   oklch(1    0     0);
+    --surface-2: oklch(0.97 0.004 240);
+    --border:    oklch(0.91 0.006 240);
+    --border-strong: oklch(0.84 0.008 240);
+    --text:      oklch(0.22 0.012 250);
+    --text-muted:oklch(0.52 0.012 250);
+    --text-faint:oklch(0.66 0.010 250);
+
+    --accent:        oklch(0.66 0.14 155);
+    --accent-hover:  oklch(0.60 0.14 155);
+    --accent-soft:   oklch(0.95 0.04 155);
+    --accent-text:   oklch(0.32 0.10 155);
+
+    --danger:        oklch(0.62 0.18 25);
+    --danger-soft:   oklch(0.96 0.03 25);
+
+    --warn-soft:     oklch(0.96 0.04 85);
+    --warn-text:     oklch(0.45 0.10 70);
+
+    --radius:    10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+
+    --shadow-sm: 0 1px 0 oklch(0.90 0.01 240 / 0.6), 0 1px 2px oklch(0.20 0.01 240 / 0.04);
+    --shadow-md: 0 2px 4px oklch(0.20 0.01 240 / 0.04), 0 8px 24px oklch(0.20 0.01 240 / 0.06);
+
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:        oklch(0.17 0.008 250);
+      --surface:   oklch(0.21 0.010 250);
+      --surface-2: oklch(0.24 0.012 250);
+      --border:    oklch(0.30 0.012 250);
+      --border-strong: oklch(0.38 0.014 250);
+      --text:      oklch(0.96 0.005 250);
+      --text-muted:oklch(0.70 0.010 250);
+      --text-faint:oklch(0.55 0.010 250);
+      --accent-soft: oklch(0.30 0.06 155);
+      --accent-text: oklch(0.85 0.10 155);
+      --danger-soft: oklch(0.28 0.06 25);
+      --warn-soft:   oklch(0.28 0.06 85);
+      --warn-text:   oklch(0.85 0.10 85);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; }
+  textarea, input, select { font: inherit; color: inherit; }
+
+ .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--text);
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .demo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border: 1px solid oklch(from var(--accent) l c h / 0.25);
+  }
+  .demo-badge .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / 0.18);
+  }
+
+  .algos {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    width: fit-content;
+    box-shadow: var(--shadow-sm);
+  }
+  .algo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    position: relative;
+  }
+  .algo:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+  .algo.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .algo:disabled {
+    cursor: not-allowed;
+    color: var(--text-faint);
+  }
+  .algo .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text-faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .algo.active .badge {
+    background: oklch(1 0 0 / 0.18);
+    color: oklch(1 0 0 / 0.85);
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 880px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .panel-title .ico {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .panel.is-encrypt .panel-title .ico { background: var(--accent-soft); color: var(--accent-text); }
+  .panel.is-decrypt .panel-title .ico { background: var(--surface-2); color: var(--text); }
+  .panel-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .panel-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.005em;
+  }
+  .field-hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .field-hint.is-ok { color: var(--accent-text); }
+  .field-hint.is-warn { color: var(--warn-text); }
+
+  textarea,
+  input[type="text"],
+  input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color .12s, box-shadow .12s, background .12s;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    resize: vertical;
+  }
+  textarea { min-height: 110px; }
+  textarea[readonly], input[readonly] {
+    background: var(--bg);
+    color: var(--text);
+  }
+  textarea:focus, input:focus {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px oklch(from var(--text) l c h / 0.06);
+  }
+  textarea::placeholder, input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .key-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+  }
+  .key-row input { font-family: var(--mono); letter-spacing: 0.02em; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, transform .04s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-icon { padding: 9px 10px; }
+  .btn svg { width: 14px; height: 14px; }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .btn-primary:hover { background: oklch(from var(--text) calc(l + 0.08) c h); border-color: oklch(from var(--text) calc(l + 0.08) c h); }
+  .btn-primary.is-encrypt {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: oklch(0.99 0.005 155);
+  }
+  .btn-primary.is-encrypt:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .actions .grow { flex: 1; }
+
+  .output {
+    position: relative;
+  }
+  .output-tools {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .output:hover .output-tools,
+  .output:focus-within .output-tools,
+  .output.has-content .output-tools {
+    opacity: 1;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn svg { width: 13px; height: 13px; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .status.is-ok { background: var(--accent-soft); color: var(--accent-text); }
+  .status.is-err { background: var(--danger-soft); color: var(--danger); }
+  .status.is-warn { background: var(--warn-soft); color: var(--warn-text); }
+  .status .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor;
+  }
+
+  .footer {
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+  .footer kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--text-muted);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 100;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .flash { animation: flash .5s ease-out; }
+  @keyframes flash {
+    0%   { background-color: var(--accent-soft); }
+    100% { background-color: var(--bg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">&#x2317;</div>
+      <div>
+        <h1 class="brand-title">Java Crypto Tool</h1>
+        <p class="brand-sub">Symmetric encryption · WebCrypto API</p>
+      </div>
+    </div>
+
+    <div class="demo-badge">
+      <span class="dot" aria-hidden="true"></span>
+      Runs entirely in browser
+    </div>
+  </header>
+
+  <nav class="algos" id="algos" aria-label="Algorithm">
+  </nav>
+
+  <main class="panels">
+
+    <section class="panel is-encrypt" aria-label="Encryption">
+      <header class="panel-head">
+        <h2 class="panel-title">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+              <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/>
+            </svg>
+          </span>
+          Encryption
+        </h2>
+        <span class="status" id="encStatus"><span class="dot"></span>Idle</span>
+      </header>
+
+      <div class="panel-body">
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="plainText">Plain text</label>
+            <span class="field-hint" id="plainHint">0 character</span>
+          </div>
+          <textarea id="plainText" placeholder="Enter text to encrypt…" spellcheck="false"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="encryptionKey">Secret key</label>
+            <span class="field-hint" id="encKeyHint">0 / 16</span>
+          </div>
+          <div class="key-row">
+            <input id="encryptionKey" type="text" placeholder="16-character key" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-icon" id="encGenKey" type="button" title="Generate a random key" aria-label="Generate key">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2 8.5 7.5"/><path d="M9.5 2H14v4.5"/>
+                <circle cx="5" cy="11" r="3"/>
+                <path d="M7.1 8.9 5 11"/>
+              </svg>
+            </button>
+            <button class="btn btn-icon" id="encShareKey" type="button" title="Copy key to Decryption panel" aria-label="Copy to decryption">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8h8"/><path d="M9 5l3 3-3 3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary is-encrypt grow" id="encryptBtn" type="button">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8h10"/><path d="M9 4l4 4-4 4"/>
+            </svg>
+            Encrypt
+          </button>
+          <button class="btn" id="encClearBtn" type="button">Clear</button>
+        </div>
+
+        <div class="field output" id="encOutputWrap">
+          <div class="field-head">
+            <label class="field-label" for="encryptedText">Encrypted output</label>
+            <span class="panel-tag">base64</span>
+          </div>
+          <textarea id="encryptedText" readonly placeholder="Result will appear here…" spellcheck="false"></textarea>
+          <div class="output-tools">
+            <button class="icon-btn" data-copy="encryptedText" title="Copy" aria-label="Copy">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="5" width="8" height="9" rx="1.4"/>
+                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10"/>
+              </svg>
+            </button>
+            <button class="icon-btn" data-send-to="cipherText" data-from="encryptedText" title="Send to decryption" aria-label="Send to decryption">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8h10"/><path d="M9 4l4 4-4 4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel is-decrypt" aria-label="Decryption">
+      <header class="panel-head">
+        <h2 class="panel-title">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+              <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0"/>
+              <path d="M10.5 5.5V7"/>
+            </svg>
+          </span>
+          Decryption
+        </h2>
+        <span class="status" id="decStatus"><span class="dot"></span>Idle</span>
+      </header>
+
+      <div class="panel-body">
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="cipherText">Ciphertext</label>
+            <span class="field-hint" id="cipherHint">0 character</span>
+          </div>
+          <textarea id="cipherText" placeholder="Paste the ciphertext…" spellcheck="false"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="decryptionKey">Secret key</label>
+            <span class="field-hint" id="decKeyHint">0 / 16</span>
+          </div>
+          <div class="key-row">
+            <input id="decryptionKey" type="text" placeholder="16-character key" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-icon" id="decPasteKey" type="button" title="Paste from clipboard" aria-label="Paste key">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="8" height="11" rx="1.3"/>
+                <path d="M6 3.5V2.5h4v1"/>
+              </svg>
+            </button>
+            <button class="btn btn-icon" id="decTogglePeek" type="button" title="Show/hide key" aria-label="Show key">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/>
+                <circle cx="8" cy="8" r="2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary grow" id="decryptBtn" type="button">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 8H3"/><path d="M7 4 3 8l4 4"/>
+            </svg>
+            Decrypt
+          </button>
+          <button class="btn" id="decClearBtn" type="button">Clear</button>
+        </div>
+
+        <div class="field output" id="decOutputWrap">
+          <div class="field-head">
+            <label class="field-label" for="decryptedText">Plaintext output</label>
+            <span class="panel-tag">utf-8</span>
+          </div>
+          <textarea id="decryptedText" readonly placeholder="Result will appear here…" spellcheck="false"></textarea>
+          <div class="output-tools">
+            <button class="icon-btn" data-copy="decryptedText" title="Copy" aria-label="Copy">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="5" width="8" height="9" rx="1.4"/>
+                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>AES-128-CBC · WebCrypto API · No server, no data sent.</span>
+    <div>
+      Tip: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> in a panel to execute.
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ALGORITHMS = {
+  'AES-128': {
+    label: 'AES',
+    badge: '128',
+    keyLength: 16,
+    available: true,
+    async encrypt(plain, keyStr) {
+      const key = await importAesKey(keyStr);
+      const iv = new Uint8Array(16);
+      const ct = await crypto.subtle.encrypt(
+        { name: 'AES-CBC', iv }, key, new TextEncoder().encode(plain)
+      );
+      return toBase64(new Uint8Array(ct));
+    },
+    async decrypt(cipher, keyStr) {
+      const key = await importAesKey(keyStr);
+      const iv = new Uint8Array(16);
+      const pt = await crypto.subtle.decrypt(
+        { name: 'AES-CBC', iv }, key, fromBase64(cipher)
+      );
+      return new TextDecoder().decode(pt);
+    }
+  },
+  'AES-256': { label: 'AES', badge: '256', keyLength: 32, available: false, note: 'Soon' },
+  'DES':     { label: 'DES', badge: '64',  keyLength: 8,  available: false, note: 'Soon' },
+  'RSA':     { label: 'RSA', badge: '&#x22C5;', keyLength: 0, available: false, note: 'Soon' },
+};
+
+let currentAlgo = 'AES-128';
+
+const $ = (id) => document.getElementById(id);
+
+function toBase64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function fromBase64(b64) {
+  const s = atob(b64.trim());
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+async function importAesKey(keyStr) {
+  const raw = new TextEncoder().encode(keyStr);
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-CBC' }, false, ['encrypt', 'decrypt']);
+}
+function randomKey(len) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
+  return out;
+}
+function showToast(msg, kind = 'ok') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.background = kind === 'err' ? 'var(--danger)' : 'var(--text)';
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function setStatus(id, kind, label) {
+  const el = $(id);
+  el.className = 'status' + (kind ? ' is-' + kind : '');
+  el.innerHTML = '<span class="dot"></span>' + label;
+}
+function renderAlgos() {
+  const wrap = $('algos');
+  wrap.innerHTML = '';
+  Object.entries(ALGORITHMS).forEach(([id, def]) => {
+    const b = document.createElement('button');
+    b.className = 'algo' + (id === currentAlgo ? ' active' : '');
+    b.disabled = !def.available;
+    b.type = 'button';
+    b.innerHTML = '<span>' + def.label + '</span><span class="badge">' + (def.available ? def.badge : def.note || '—') + '</span>';
+    b.addEventListener('click', () => {
+      if (!def.available) return;
+      currentAlgo = id;
+      renderAlgos();
+      updateKeyHints();
+    });
+    wrap.appendChild(b);
+  });
+}
+function updateKeyHints() {
+  const def = ALGORITHMS[currentAlgo];
+  const need = def.keyLength;
+  for (const [inputId, hintId] of [['encryptionKey','encKeyHint'], ['decryptionKey','decKeyHint']]) {
+    const v = $(inputId).value;
+    const h = $(hintId);
+    h.textContent = v.length + ' / ' + need;
+    h.className = 'field-hint';
+    if (v.length === 0) { }
+    else if (v.length === need) h.classList.add('is-ok');
+    else h.classList.add('is-warn');
+  }
+  $('plainHint').textContent = $('plainText').value.length + ' character' + ($('plainText').value.length !== 1 ? 's' : '');
+  $('cipherHint').textContent = $('cipherText').value.length + ' character' + ($('cipherText').value.length !== 1 ? 's' : '');
+}
+
+async function doEncrypt() {
+  const plain = $('plainText').value;
+  const key   = $('encryptionKey').value;
+  const def   = ALGORITHMS[currentAlgo];
+  if (!plain) { setStatus('encStatus', 'err', 'Empty text'); return; }
+  if (def.keyLength && key.length !== def.keyLength) {
+    setStatus('encStatus', 'err', 'Key: ' + def.keyLength + ' chars required');
+    return;
+  }
+  setStatus('encStatus', 'warn', 'In progress…');
+  $('encryptBtn').disabled = true;
+  try {
+    const result = await def.encrypt(plain, key);
+    $('encryptedText').value = result;
+    $('encOutputWrap').classList.add('has-content');
+    $('encryptedText').classList.remove('flash'); void $('encryptedText').offsetWidth; $('encryptedText').classList.add('flash');
+    setStatus('encStatus', 'ok', 'OK');
+  } catch (e) {
+    setStatus('encStatus', 'err', 'Error');
+    showToast('Encryption failed: ' + e.message, 'err');
+  } finally {
+    $('encryptBtn').disabled = false;
+  }
+}
+
+async function doDecrypt() {
+  const cipher = $('cipherText').value.trim();
+  const key    = $('decryptionKey').value;
+  const def    = ALGORITHMS[currentAlgo];
+  if (!cipher) { setStatus('decStatus', 'err', 'Empty text'); return; }
+  if (def.keyLength && key.length !== def.keyLength) {
+    setStatus('decStatus', 'err', 'Key: ' + def.keyLength + ' chars required');
+    return;
+  }
+  setStatus('decStatus', 'warn', 'In progress…');
+  $('decryptBtn').disabled = true;
+  try {
+    const result = await def.decrypt(cipher, key);
+    $('decryptedText').value = result;
+    $('decOutputWrap').classList.add('has-content');
+    $('decryptedText').classList.remove('flash'); void $('decryptedText').offsetWidth; $('decryptedText').classList.add('flash');
+    setStatus('decStatus', 'ok', 'OK');
+  } catch (e) {
+    setStatus('decStatus', 'err', 'Error');
+    showToast('Decryption failed: ' + e.message, 'err');
+  } finally {
+    $('decryptBtn').disabled = false;
+  }
+}
+
+function wire() {
+  ['plainText','cipherText','encryptionKey','decryptionKey'].forEach(id => {
+    $(id).addEventListener('input', updateKeyHints);
+  });
+  $('encryptBtn').addEventListener('click', doEncrypt);
+  $('decryptBtn').addEventListener('click', doDecrypt);
+  $('encClearBtn').addEventListener('click', () => {
+    $('plainText').value = ''; $('encryptedText').value = '';
+    $('encOutputWrap').classList.remove('has-content');
+    setStatus('encStatus','','Idle'); updateKeyHints();
+  });
+  $('decClearBtn').addEventListener('click', () => {
+    $('cipherText').value = ''; $('decryptedText').value = '';
+    $('decOutputWrap').classList.remove('has-content');
+    setStatus('decStatus','','Idle'); updateKeyHints();
+  });
+  $('encGenKey').addEventListener('click', () => {
+    const len = ALGORITHMS[currentAlgo].keyLength || 16;
+    $('encryptionKey').value = randomKey(len);
+    updateKeyHints();
+    showToast('Key generated');
+  });
+  $('encShareKey').addEventListener('click', () => {
+    $('decryptionKey').value = $('encryptionKey').value;
+    updateKeyHints();
+    showToast('Key copied to decryption');
+  });
+  $('decPasteKey').addEventListener('click', async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      $('decryptionKey').value = txt.trim();
+      updateKeyHints();
+      showToast('Key pasted');
+    } catch { showToast('Clipboard unavailable', 'err'); }
+  });
+  $('decTogglePeek').addEventListener('click', () => {
+    const inp = $('decryptionKey');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const v = $(btn.dataset.copy).value;
+      if (!v) return;
+      try { await navigator.clipboard.writeText(v); showToast('Copied'); }
+      catch { showToast('Copy failed', 'err'); }
+    });
+  });
+  document.querySelectorAll('[data-send-to]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = $(btn.dataset.from).value;
+      const tgt = $(btn.dataset.sendTo);
+      tgt.value = src;
+      tgt.dispatchEvent(new Event('input'));
+      tgt.focus();
+      showToast('Sent');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const a = document.activeElement;
+      if (!a) return;
+      if (a.id === 'plainText' || a.id === 'encryptionKey') { e.preventDefault(); doEncrypt(); }
+      else if (a.id === 'cipherText' || a.id === 'decryptionKey') { e.preventDefault(); doDecrypt(); }
+    }
+  });
+}
+
+renderAlgos();
+wire();
+updateKeyHints();
+</script>
+
+</body>
+</html>
