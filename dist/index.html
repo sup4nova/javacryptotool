@@ -3,8 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Java Crypto Tool — Static Demo</title>
+<title>Java Crypto Tool - AES Encryption Demo · sup4nova</title>
+<meta name="description" content="Browser-based AES-128 encryption and decryption tool. No server, no data sent - everything runs locally with the WebCrypto API. Built by Anaïs Bodart." />
+<meta property="og:title" content="Java Crypto Tool - AES Encryption Demo" />
+<meta property="og:description" content="Browser-based AES-128 encryption and decryption tool. No server, no data sent - everything runs locally with the WebCrypto API." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sup4nova.com/projects/javacryptotool" />
+<meta property="og:image" content="https://sup4nova.com/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Java Crypto Tool - AES Encryption Demo" />
+<meta name="twitter:description" content="Browser-based AES-128 encryption and decryption tool. No server, no data sent - everything runs locally with the WebCrypto API." />
+<meta name="twitter:image" content="https://sup4nova.com/og-image.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="icon" href="assets/favicon.svg" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 <style>
@@ -720,7 +731,7 @@ function renderAlgos() {
     b.className = 'algo' + (id === currentAlgo ? ' active' : '');
     b.disabled = !def.available;
     b.type = 'button';
-    b.innerHTML = '<span>' + def.label + '</span><span class="badge">' + (def.available ? def.badge : def.note || '—') + '</span>';
+    b.innerHTML = '<span>' + def.label + '</span><span class="badge">' + (def.available ? def.badge : def.note || '-') + '</span>';
     b.addEventListener('click', () => {
       if (!def.available) return;
       currentAlgo = id;

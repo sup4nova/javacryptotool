@@ -30,19 +30,31 @@
       <groupId>jakarta.servlet.jsp.jstl</groupId>
       <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
       <version>2.0.0</version>
-	</dependency>
-      <dependency>
+    </dependency>
+    <dependency>
       <groupId>org.jasypt</groupId>
       <artifactId>jasypt</artifactId>
-    <version>1.9.3</version>
-   </dependency>
-   <dependency>
+      <version>1.9.3</version>
+    </dependency>
+    <dependency>
       <groupId>org.glassfish.web</groupId>
       <artifactId>jakarta.servlet.jsp.jstl</artifactId>
       <version>2.0.0</version>
-   </dependency>
- </dependencies>
+    </dependency>
+  </dependencies>
   <build>
     <finalName>crypto-web-app</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.eclipse.jetty</groupId>
+        <artifactId>jetty-maven-plugin</artifactId>
+        <version>11.0.20</version>
+        <configuration>
+          <webApp>
+            <contextPath>/crypto-web-app</contextPath>
+          </webApp>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>

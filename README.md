@@ -32,3 +32,6 @@ Clone the repository:
 ```bash
 git clone https://github.com/sup4nova/javacryptotool.git
 cd javacryptotool
+
+
+local : mvn jetty:run

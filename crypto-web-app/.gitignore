@@ -1,11 +1,16 @@
+# Build output
 /target/
-
-.vscode/
-
+target/
 *.class
-
 *.war
 
-target/
+# IDE - Eclipse
+.classpath
+.project
+.settings/
 
+# IDE - VSCode
+.vscode/
+
+# Personal
 docPerso/
