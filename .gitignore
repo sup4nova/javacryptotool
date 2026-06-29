@@ -1,0 +1,17 @@
+# Build output
+target/
+*.class
+*.war
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+
+# IDE - VSCode
+.vscode/
+
+# Personal / tools
+docPerso/
+AUDIT.md
+.claude/
